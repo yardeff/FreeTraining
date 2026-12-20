@@ -1,4 +1,12 @@
-import * as hmUI from "@zos/ui";
+import {
+  createWidget,
+  deleteWidget,
+  widget,
+  prop,
+  align,
+  event,
+  setStatusBarVisible,
+} from "@zos/ui";
 import { getDeviceInfo, SCREEN_SHAPE_SQUARE } from "@zos/device";
 import { Time, HeartRate, Vibrator } from "@zos/sensor";
 import {
@@ -157,7 +165,7 @@ Page(
       const centerY = Math.round(height / 2);
 
       if (screenShape === SCREEN_SHAPE_SQUARE) {
-        hmUI.setStatusBarVisible(false);
+        setStatusBarVisible(false);
       }
 
       const s = (ratio) => Math.round(minDim * ratio);
@@ -166,7 +174,7 @@ Page(
       this.screenMetrics = { width, height, minDim, centerX, centerY, s, yOff };
 
       // Screen 0 Background
-      hmUI.createWidget(hmUI.widget.FILL_RECT, {
+      createWidget(widget.FILL_RECT, {
         x: 0,
         y: 0,
         w: width,
@@ -178,7 +186,7 @@ Page(
       this.timeSensor = new Time();
       const clockCenterY = centerY - yOff(0.435);
       const clockH = s(0.070);
-      this.clockWidget = hmUI.createWidget(hmUI.widget.TEXT, {
+      this.clockWidget = createWidget(widget.TEXT, {
         x: 0,
         y: clockCenterY - Math.round(clockH / 2),
         w: width,
@@ -186,13 +194,13 @@ Page(
         text: formatSystemTime(this.timeSensor),
         text_size: s(0.052),
         color: COLORS.white,
-        align_h: hmUI.align.CENTER_H,
-        align_v: hmUI.align.CENTER_V,
+        align_h: align.CENTER_H,
+        align_v: align.CENTER_V,
       });
 
       const updateClock = () => {
         if (this.clockWidget) {
-          this.clockWidget.setProperty(hmUI.prop.TEXT, formatSystemTime(this.timeSensor));
+          this.clockWidget.setProperty(prop.TEXT, formatSystemTime(this.timeSensor));
         }
       };
       this.timeSensor.onPerMinute(updateClock);
@@ -207,21 +215,21 @@ Page(
         const edgeW = Math.round(divW * 0.14);
         const midW = divW - edgeW * 2;
 
-        hmUI.createWidget(hmUI.widget.FILL_RECT, {
+        createWidget(widget.FILL_RECT, {
           x: divX,
           y,
           w: edgeW,
           h: divH,
           color: COLORS.dividerEdge,
         });
-        hmUI.createWidget(hmUI.widget.FILL_RECT, {
+        createWidget(widget.FILL_RECT, {
           x: divX + edgeW,
           y,
           w: midW,
           h: divH,
           color: COLORS.dividerCenter,
         });
-        hmUI.createWidget(hmUI.widget.FILL_RECT, {
+        createWidget(widget.FILL_RECT, {
           x: divX + edgeW + midW,
           y,
           w: edgeW,
@@ -242,7 +250,7 @@ Page(
       this.lastWorkoutText = initialWorkoutText;
       this.lastWorkoutSize = this.getTimerTextSize(initialWorkoutText);
 
-      this.workoutWidget = hmUI.createWidget(hmUI.widget.TEXT, {
+      this.workoutWidget = createWidget(widget.TEXT, {
         x: 0,
         y: block1CenterY - s(0.092) + s(0.006),
         w: width,
@@ -250,11 +258,11 @@ Page(
         text: initialWorkoutText,
         text_size: this.lastWorkoutSize,
         color: COLORS.white,
-        align_h: hmUI.align.CENTER_H,
-        align_v: hmUI.align.CENTER_V,
+        align_h: align.CENTER_H,
+        align_v: align.CENTER_V,
       });
 
-      hmUI.createWidget(hmUI.widget.TEXT, {
+      createWidget(widget.TEXT, {
         x: 0,
         y: block1CenterY + s(0.045),
         w: width,
@@ -262,8 +270,8 @@ Page(
         text: "Время тренировки",
         text_size: s(0.044),
         color: COLORS.label,
-        align_h: hmUI.align.CENTER_H,
-        align_v: hmUI.align.CENTER_V,
+        align_h: align.CENTER_H,
+        align_v: align.CENTER_V,
       });
 
       // Block 2: Heart IMG + real-time HR value
@@ -271,7 +279,7 @@ Page(
       const heartX = centerX - s(0.260);
       const heartY = centerY - Math.round(heartSize / 2);
 
-      hmUI.createWidget(hmUI.widget.IMG, {
+      createWidget(widget.IMG, {
         x: heartX,
         y: heartY,
         w: heartSize,
@@ -283,7 +291,7 @@ Page(
       const hrH = s(0.175);
       const initHr = this.state.currentHr;
       const initZone = HR_ZONES[this.state.activeZoneIdx];
-      this.hrWidget = hmUI.createWidget(hmUI.widget.TEXT, {
+      this.hrWidget = createWidget(widget.TEXT, {
         x: 0,
         y: centerY - Math.round(hrH / 2) + s(0.008),
         w: width,
@@ -291,8 +299,8 @@ Page(
         text: initHr > 0 ? String(initHr) : "--",
         text_size: s(0.168),
         color: initZone.color,
-        align_h: hmUI.align.CENTER_H,
-        align_v: hmUI.align.CENTER_V,
+        align_h: align.CENTER_H,
+        align_v: align.CENTER_V,
       });
 
       // Block 3: Stopwatch time
@@ -302,7 +310,7 @@ Page(
       this.lastSwText = initialSwText;
       this.lastSwSize = this.getTimerTextSize(initialSwText);
 
-      this.swWidget = hmUI.createWidget(hmUI.widget.TEXT, {
+      this.swWidget = createWidget(widget.TEXT, {
         x: 0,
         y: block3CenterY - Math.round(swH / 2) + s(0.006),
         w: width,
@@ -310,8 +318,8 @@ Page(
         text: initialSwText,
         text_size: this.lastSwSize,
         color: COLORS.white,
-        align_h: hmUI.align.CENTER_H,
-        align_v: hmUI.align.CENTER_V,
+        align_h: align.CENTER_H,
+        align_v: align.CENTER_V,
       });
 
       // Bottom curved HR zone gauge (all 5 bars always visible; active bar is taller & holds HR badge)
@@ -339,14 +347,14 @@ Page(
         badgeH: s(0.075),
       };
 
-      this.gaugeCanvas = hmUI.createWidget(hmUI.widget.CANVAS, {
+      this.gaugeCanvas = createWidget(widget.CANVAS, {
         x: 0,
         y: gaugeTopY,
         w: width,
         h: gaugeH,
       });
 
-      this.badgeWidget = hmUI.createWidget(hmUI.widget.TEXT, {
+      this.badgeWidget = createWidget(widget.TEXT, {
         x: 0,
         y: 0,
         w: this.gaugeGeometry.badgeW,
@@ -354,15 +362,15 @@ Page(
         text: initHr > 0 ? String(initHr) : "--",
         text_size: s(0.044),
         color: initZone.badgeText,
-        align_h: hmUI.align.CENTER_H,
-        align_v: hmUI.align.CENTER_V,
+        align_h: align.CENTER_H,
+        align_v: align.CENTER_V,
       });
 
       this.drawnZoneIdx = -1;
       this.renderHrGauge(initHr, this.state.activeZoneIdx);
 
       // Screen 1 (y = height .. 2*height): Pause & Stop controls
-      hmUI.createWidget(hmUI.widget.FILL_RECT, {
+      createWidget(widget.FILL_RECT, {
         x: 0,
         y: height,
         w: width,
@@ -387,7 +395,7 @@ Page(
 
       this.renderPauseButton();
 
-      hmUI.createWidget(hmUI.widget.BUTTON, {
+      createWidget(widget.BUTTON, {
         x: ctrlBtnX,
         y: this.ctrlBtnGeometry.stopY,
         w: ctrlBtnW,
@@ -413,14 +421,14 @@ Page(
       }
     },
 
-    attachTouchAreaEvents(widget, { onTap, onLongPress }) {
+    attachTouchAreaEvents(targetWidget, { onTap, onLongPress }) {
       let downX = 0;
       let downY = 0;
       let downAt = 0;
       let moved = false;
       let active = false;
 
-      widget.addEventListener(hmUI.event.CLICK_DOWN, (info) => {
+      targetWidget.addEventListener(event.CLICK_DOWN, (info) => {
         downX = info.x;
         downY = info.y;
         downAt = Date.now();
@@ -428,19 +436,19 @@ Page(
         active = true;
       });
 
-      widget.addEventListener(hmUI.event.MOVE, (info) => {
+      targetWidget.addEventListener(event.MOVE, (info) => {
         if (!active) return;
         if (Math.abs(info.x - downX) > 12 || Math.abs(info.y - downY) > 12) {
           moved = true;
         }
       });
 
-      widget.addEventListener(hmUI.event.MOVE_OUT, () => {
+      targetWidget.addEventListener(event.MOVE_OUT, () => {
         moved = true;
         active = false;
       });
 
-      widget.addEventListener(hmUI.event.CLICK_UP, () => {
+      targetWidget.addEventListener(event.CLICK_UP, () => {
         if (!active) return;
         active = false;
         if (moved) return;
@@ -457,11 +465,11 @@ Page(
       const { width, height, s } = this.screenMetrics;
 
       if (this.leftTouchWidget !== undefined && this.leftTouchWidget !== null) {
-        hmUI.deleteWidget(this.leftTouchWidget);
+        deleteWidget(this.leftTouchWidget);
         this.leftTouchWidget = null;
       }
       if (this.rightTouchWidget !== undefined && this.rightTouchWidget !== null) {
-        hmUI.deleteWidget(this.rightTouchWidget);
+        deleteWidget(this.rightTouchWidget);
         this.rightTouchWidget = null;
       }
 
@@ -469,7 +477,7 @@ Page(
       const touchW = Math.floor((width - touchGap) / 2);
 
       // Render last on top of all Screen 0 widgets (full height from edges with small center gap)
-      this.leftTouchWidget = hmUI.createWidget(hmUI.widget.IMG, {
+      this.leftTouchWidget = createWidget(widget.IMG, {
         x: 0,
         y: 0,
         w: touchW,
@@ -492,7 +500,7 @@ Page(
         },
       });
 
-      this.rightTouchWidget = hmUI.createWidget(hmUI.widget.IMG, {
+      this.rightTouchWidget = createWidget(widget.IMG, {
         x: width - touchW,
         y: 0,
         w: touchW,
@@ -522,7 +530,7 @@ Page(
       const { width, height, centerX, centerY, s } = this.screenMetrics;
       setScrollLock({ lock: true });
 
-      this.startBgWidget = hmUI.createWidget(hmUI.widget.FILL_RECT, {
+      this.startBgWidget = createWidget(widget.FILL_RECT, {
         x: 0,
         y: 0,
         w: width,
@@ -531,7 +539,7 @@ Page(
       });
 
       const startSize = s(0.46);
-      this.startBtnWidget = hmUI.createWidget(hmUI.widget.BUTTON, {
+      this.startBtnWidget = createWidget(widget.BUTTON, {
         x: centerX - Math.round(startSize / 2),
         y: centerY - Math.round(startSize / 2),
         w: startSize,
@@ -551,11 +559,11 @@ Page(
 
     removeStartOverlay() {
       if (this.startBtnWidget !== undefined && this.startBtnWidget !== null) {
-        hmUI.deleteWidget(this.startBtnWidget);
+        deleteWidget(this.startBtnWidget);
         this.startBtnWidget = null;
       }
       if (this.startBgWidget !== undefined && this.startBgWidget !== null) {
-        hmUI.deleteWidget(this.startBgWidget);
+        deleteWidget(this.startBgWidget);
         this.startBgWidget = null;
       }
     },
@@ -590,12 +598,12 @@ Page(
       });
 
       if (!this.pageIndicator) {
-        this.pageIndicator = hmUI.createWidget(hmUI.widget.PAGE_INDICATOR, {
+        this.pageIndicator = createWidget(widget.PAGE_INDICATOR, {
           x: width - s(0.055),
           y: centerY - s(0.05),
           w: s(0.03),
           h: s(0.10),
-          align_h: hmUI.align.CENTER_H,
+          align_h: align.CENTER_H,
           v_space: s(0.015),
           horizontal: false,
           select_src: "dot_select.png",
@@ -680,7 +688,7 @@ Page(
       this.state.activeZoneIdx = zoneIdx;
 
       if (this.hrWidget) {
-        this.hrWidget.setProperty(hmUI.prop.MORE, {
+        this.hrWidget.setProperty(prop.MORE, {
           text: String(hr),
           color: zone.color,
         });
@@ -726,7 +734,7 @@ Page(
         const badgeX = Math.round(g.ringCX + badgeR * Math.cos(midAngleRad));
         const badgeY = Math.round(g.ringCY + badgeR * Math.sin(midAngleRad));
 
-        this.badgeWidget.setProperty(hmUI.prop.MORE, {
+        this.badgeWidget.setProperty(prop.MORE, {
           x: badgeX - Math.round(g.badgeW / 2),
           y: badgeY - Math.round(g.badgeH / 2) + s(0.003),
           w: g.badgeW,
@@ -737,7 +745,7 @@ Page(
 
         this.drawnZoneIdx = safeIdx;
       } else {
-        this.badgeWidget.setProperty(hmUI.prop.TEXT, hr > 0 ? String(hr) : "--");
+        this.badgeWidget.setProperty(prop.TEXT, hr > 0 ? String(hr) : "--");
       }
     },
 
@@ -791,12 +799,12 @@ Page(
         const nextSize = this.getTimerTextSize(workoutText);
         if (nextSize !== this.lastWorkoutSize) {
           this.lastWorkoutSize = nextSize;
-          this.workoutWidget.setProperty(hmUI.prop.MORE, {
+          this.workoutWidget.setProperty(prop.MORE, {
             text: workoutText,
             text_size: nextSize,
           });
         } else {
-          this.workoutWidget.setProperty(hmUI.prop.TEXT, workoutText);
+          this.workoutWidget.setProperty(prop.TEXT, workoutText);
         }
       }
 
@@ -806,12 +814,12 @@ Page(
         const nextSize = this.getTimerTextSize(swText);
         if (nextSize !== this.lastSwSize) {
           this.lastSwSize = nextSize;
-          this.swWidget.setProperty(hmUI.prop.MORE, {
+          this.swWidget.setProperty(prop.MORE, {
             text: swText,
             text_size: nextSize,
           });
         } else {
-          this.swWidget.setProperty(hmUI.prop.TEXT, swText);
+          this.swWidget.setProperty(prop.TEXT, swText);
         }
       }
     },
@@ -819,12 +827,12 @@ Page(
     renderPauseButton() {
       if (!this.ctrlBtnGeometry) return;
       if (this.pauseBtnWidget !== undefined && this.pauseBtnWidget !== null) {
-        hmUI.deleteWidget(this.pauseBtnWidget);
+        deleteWidget(this.pauseBtnWidget);
         this.pauseBtnWidget = null;
       }
       const g = this.ctrlBtnGeometry;
       const paused = this.state.isPaused;
-      this.pauseBtnWidget = hmUI.createWidget(hmUI.widget.BUTTON, {
+      this.pauseBtnWidget = createWidget(widget.BUTTON, {
         x: g.x,
         y: g.pauseY,
         w: g.w,
@@ -932,7 +940,7 @@ Page(
       this.refreshTimersUI();
       this.refreshPauseButtonUI();
       if (this.hrWidget) {
-        this.hrWidget.setProperty(hmUI.prop.MORE, {
+        this.hrWidget.setProperty(prop.MORE, {
           text: "--",
           color: HR_ZONES[0].color,
         });
@@ -940,7 +948,7 @@ Page(
       this.renderHrGauge(0, 0);
 
       if (this.pageIndicator !== undefined && this.pageIndicator !== null) {
-        hmUI.deleteWidget(this.pageIndicator);
+        deleteWidget(this.pageIndicator);
         this.pageIndicator = null;
       }
 
